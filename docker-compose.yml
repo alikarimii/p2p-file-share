@@ -1,0 +1,28 @@
+services:
+  p2p-file-share:
+    image: localhost/p2p-file-share:latest
+    ports:
+      - "9000:9000"
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+
+  turn:
+    # image: coturn/coturn:latest
+    image: coturn/coturn:latest
+    network_mode: host
+    command:
+      - -n
+      - --log-file=stdout
+      - --listening-ip=0.0.0.0
+      - --listening-port=3478
+      - --min-port=49152
+      - --max-port=49200
+      - --realm=p2pfileshare
+      - --user=p2puser:p2ppass
+      - --lt-cred-mech
+      - --fingerprint
+      - --no-tls
+      - --no-dtls
+      - --verbose
+    restart: unless-stopped
