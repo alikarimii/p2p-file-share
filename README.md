@@ -10,7 +10,7 @@ A fully self-hosted peer-to-peer file sharing web app. Includes its own PeerJS s
 docker compose up -d
 ```
 
-Access at: http://localhost:9000
+Access at: http://localhost
 
 ### Using Docker directly
 
@@ -67,19 +67,19 @@ If users can't connect (strict firewalls/NATs), edit `public/index.html` and add
 
 ```javascript
 peer = new Peer(simpleId, {
-    host: window.location.hostname,
-    port: window.location.port || 80,
-    path: '/peerjs',
-    config: {
-        iceServers: [
-            { urls: 'stun:stun.l.google.com:19302' },
-            { 
-                urls: 'turn:your-turn-server.com:3478',
-                username: 'user',
-                credential: 'pass'
-            }
-        ]
-    }
+  host: window.location.hostname,
+  port: window.location.port || 80,
+  path: "/peerjs",
+  config: {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      {
+        urls: "turn:your-turn-server.com:3478",
+        username: "user",
+        credential: "pass",
+      },
+    ],
+  },
 });
 ```
 
