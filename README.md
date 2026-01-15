@@ -83,6 +83,97 @@ peer = new Peer(simpleId, {
 });
 ```
 
+## Offline Deployment (in An unfair world)
+
+If your target server has no internet access, you can save Docker images locally and transfer them via SCP.
+
+### 1. Build and save images locally
+
+```bash
+# Build the app image
+docker build -t localhost/p2p-file-share:latest .
+
+# Pull required images
+docker pull nginx:alpine
+docker pull coturn/coturn:latest
+
+# Save all images to a tar archive
+docker save -o p2p-images.tar \
+  localhost/p2p-file-share:latest \
+  nginx:alpine \
+  coturn/coturn:latest
+```
+
+### 2. Transfer to server
+
+```bash
+# Transfer the images archive
+scp p2p-images.tar user@server:/path/to/destination/
+
+# Transfer the project files
+scp -r docker-compose.yml nginx/ user@server:/path/to/destination/
+```
+
+### 3. Load images on the server
+
+```bash
+# SSH into the server
+ssh user@server
+
+# Navigate to the destination
+cd /path/to/destination
+
+# Load the images into Docker
+docker load -i p2p-images.tar
+
+# Verify images are loaded
+docker images
+
+# Start the services
+docker compose up -d
+```
+
+### Quick one-liner (build, save, transfer)
+
+```bash
+# Build and transfer in one go
+docker build -t localhost/p2p-file-share:latest . && \
+docker pull nginx:alpine && \
+docker pull coturn/coturn:latest && \
+docker save localhost/p2p-file-share:latest nginx:alpine coturn/coturn:latest | \
+  gzip > p2p-images.tar.gz && \
+scp p2p-images.tar.gz docker-compose.yml user@server:~/p2p-file-share/
+```
+
+On the server:
+
+```bash
+cd ~/p2p-file-share && gunzip -c p2p-images.tar.gz | docker load && docker compose up -d
+```
+
+## Authentication
+
+The app is protected by nginx basic authentication.
+
+- **Default credentials**: `admin` / `fileshare`
+- **Password file**: `nginx/.htpasswd`
+
+### Managing users
+
+```bash
+# Add a new user
+htpasswd nginx/.htpasswd newuser
+
+# Change existing user's password
+htpasswd nginx/.htpasswd admin
+
+# Remove a user
+htpasswd -D nginx/.htpasswd username
+
+# Restart nginx to apply changes
+docker compose restart nginx
+```
+
 ## Notes
 
 - Both users must have the page open simultaneously
